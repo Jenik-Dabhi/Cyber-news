@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WYKYK Intelligence TV Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:   #08111f;
+  --sf:   #0c1929;
+  --sf1:  #101e30;
+  --bd:   rgba(94,124,165,0.16);
+  --bd2:  rgba(94,124,165,0.28);
+
+  --cy:   #dc2626;
+  --cy-b: rgba(220,38,38,0.14);
+  --ai:   #0ea5e9;
+  --ai-b: rgba(14,165,233,0.14);
+  --mk:   #f59e0b;
+  --mk-b: rgba(245,158,11,0.14);
+
+  --brk:  #f59e0b;
+  --live: #22d3ee;
+
+  --t1:   #e8eaf0;
+  --t2:   rgba(232,234,240,0.5);
+  --t3:   rgba(232,234,240,0.28);
+
+  --hh:   56px;
+  --chh:  38px;
+  --th:   42px;
+  --gap:  9px;
+  --r:    10px;
+  --gcols: 2.05fr 1.32fr 1.32fr 1.32fr;
+}
+
+html, body {
+  width: 100vw; height: 100vh; overflow: hidden;
+  background: var(--bg); color: var(--t1);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app { display: flex; flex-direction: column; width: 100%; height: 100%; }
+
+/* ══ HEADER ══ */
+#hdr {
+  display: flex; align-items: center;
+  height: var(--hh); flex-shrink: 0;
+  padding: 0 20px; gap: 16px;
+  background: rgba(5,9,18,0.98);
+  border-bottom: 1px solid var(--bd);
+  position: relative;
+}
+#hdr::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; background: var(--cy);
+}
+.logo {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 17px; font-weight: 700;
+  letter-spacing: 6px; color: var(--cy);
+  margin-left: 8px;
+}
+.vsep { width: 1px; height: 20px; background: var(--bd2); flex-shrink: 0; }
+.portal-lbl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px; font-weight: 600;
+  letter-spacing: 3px; color: var(--t3); text-transform: uppercase;
+}
+.live-pill {
+  display: flex; align-items: center; gap: 7px;
+  padding: 4px 11px; border-radius: 4px;
+  background: rgba(34,211,238,0.07);
+  border: 1px solid rgba(34,211,238,0.22);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7.5px; font-weight: 700; letter-spacing: 2.5px;
+  color: var(--live); flex-shrink: 0;
+}
+.ldot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--live);
+  animation: lpulse 1.6s ease-in-out infinite;
+}
+@keyframes lpulse { 0%,100%{opacity:1}50%{opacity:0.25} }
+.h-right { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+.h-clock { text-align: right; }
+#clock {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px; color: var(--t1); line-height: 1;
+}
+#dateline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7px; color: var(--t3);
+  letter-spacing: 1px; margin-top: 3px;
+}
+
+/* ══ COLUMN HEADERS ══ */
+#col-hdrs {
+  display: grid;
+  grid-template-columns: var(--gcols);
+  gap: var(--gap); padding: var(--gap) var(--gap) 0;
+  height: var(--chh); flex-shrink: 0;
+}
+.ch {
+  display: flex; align-items: center;
+  gap: 10px; padding: 0 14px;
+  border-radius: 6px; border: 1px solid var(--bd);
+  background: rgba(255,255,255,0.016);
+}
+.ch-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  animation: chdot 2.4s ease-in-out infinite;
+}
+@keyframes chdot { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(0.65)} }
+.ch-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 10.5px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+}
+.ch-count { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; }
+.ch-unit { font-family: 'JetBrains Mono', monospace; font-size: 7px; color: var(--t3); letter-spacing: 1px; text-transform: uppercase; }
+.ch.feat { border-color: rgba(255,255,255,0.08); }
+.ch.feat .ch-name { color: var(--t3); font-size: 9px; letter-spacing: 3px; }
+.ch.cy  { border-color: rgba(220,38,38,0.22);  background: rgba(220,38,38,0.04); }
+.ch.cy  .ch-dot { background: var(--cy); }
+.ch.cy  .ch-name, .ch.cy  .ch-count { color: var(--cy); }
+.ch.ai  { border-color: rgba(14,165,233,0.22); background: rgba(14,165,233,0.04); }
+.ch.ai  .ch-dot { background: var(--ai); }
+.ch.ai  .ch-name, .ch.ai  .ch-count { color: var(--ai); }
+.ch.mk  { border-color: rgba(245,158,11,0.22); background: rgba(245,158,11,0.04); }
+.ch.mk  .ch-dot { background: var(--mk); }
+.ch.mk  .ch-name, .ch.mk  .ch-count { color: var(--mk); }
+
+/* ══ GRID ══ */
+#grid {
+  flex: 1; overflow: hidden;
+  display: grid;
+  grid-template-columns: var(--gcols);
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas: "feat cy1 ai1 mk1" "feat cy2 ai2 mk2";
+  gap: var(--gap); padding: 0 var(--gap) var(--gap);
+}
+
+/* ══ CARDS ══ */
+.card {
+  background: var(--sf); border: 1px solid var(--bd);
+  border-radius: var(--r); display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+}
+.cy { background: linear-gradient(145deg,rgba(220,38,38,0.08) 0%,var(--sf) 50%); }
+.ai { background: linear-gradient(145deg,rgba(14,165,233,0.08) 0%,var(--sf) 50%); }
+.mk { background: linear-gradient(145deg,rgba(245,158,11,0.08) 0%,var(--sf) 50%); }
+.c-feat { grid-area: feat; background: var(--sf1); }
+.c-feat.cy { background: linear-gradient(145deg,rgba(220,38,38,0.1) 0%,var(--sf1) 55%); }
+.c-feat.ai { background: linear-gradient(145deg,rgba(14,165,233,0.1) 0%,var(--sf1) 55%); }
+.c-feat.mk { background: linear-gradient(145deg,rgba(245,158,11,0.1) 0%,var(--sf1) 55%); }
+.c-cy1{grid-area:cy1} .c-cy2{grid-area:cy2}
+.c-ai1{grid-area:ai1} .c-ai2{grid-area:ai2}
+.c-mk1{grid-area:mk1} .c-mk2{grid-area:mk2}
+
+.card-stripe {
+  height: 3px; flex-shrink: 0;
+  border-radius: var(--r) var(--r) 0 0;
+}
+.cy .card-stripe { background: var(--cy); }
+.ai .card-stripe { background: var(--ai); }
+.mk .card-stripe { background: var(--mk); }
+
+/* animations */
+@keyframes slideIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slideOut { to{opacity:0;transform:translateY(-10px)} }
+@keyframes brkGlow {
+  0%,100% { box-shadow: inset 0 0 0 1px rgba(245,158,11,0.15); }
+  50%     { box-shadow: inset 0 0 0 1px rgba(245,158,11,0.45); }
+}
+.card.leaving  { animation: slideOut 0.38s ease forwards; pointer-events:none; }
+.card.entering { animation: slideIn 0.52s cubic-bezier(0.25,0.46,0.45,0.94) forwards; }
+.card.brk-glow { animation: brkGlow 2.5s ease-in-out infinite; }
+
+/* ══ CARD IMAGE ══ */
+.card-img {
+  flex-shrink: 0; overflow: hidden; position: relative;
+  height: 125px;
+}
+.c-feat .card-img { height: 195px; }
+.card-img img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+  display: block;
+}
+.card-img::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 55px; pointer-events: none;
+  background: linear-gradient(transparent, var(--sf));
+}
+.c-feat .card-img::after { background: linear-gradient(transparent, var(--sf1)); }
+.cy.c-feat .card-img::after { background: linear-gradient(transparent, #0e1f2e); }
+.ai.c-feat .card-img::after { background: linear-gradient(transparent, #0a1c2e); }
+.mk.c-feat .card-img::after { background: linear-gradient(transparent, #0e1c27); }
+
+/* ══ CARD BODY ══ */
+.card-body {
+  display: flex; flex-direction: column;
+  flex: 1; overflow: hidden;
+  padding: 14px 18px 14px; position: relative;
+}
+.c-feat .card-body { padding: 18px 22px 16px; }
+.has-img .card-body { padding-top: 8px; }
+/* More text when no image to fill card */
+.card:not(.has-img) .c-hl { -webkit-line-clamp: 4; font-size: 18px; }
+.c-feat:not(.has-img) .c-hl { -webkit-line-clamp: 7; font-size: 29px; }
+.card:not(.has-img) .c-ex { font-size: 13.5px; }
+.c-feat:not(.has-img) .c-ex { font-size: 15px; }
+
+.wm {
+  position: absolute; bottom: 6px; right: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 56px; font-weight: 700;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: rgba(232,234,240,0.025);
+  user-select: none; pointer-events: none; line-height: 1;
+}
+.c-feat .wm { font-size: 84px; }
+
+/* catbar */
+.c-catbar {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px; flex-shrink: 0;
+}
+.c-catname {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px; font-weight: 700;
+  letter-spacing: 2.5px; text-transform: uppercase;
+}
+.cy .c-catname { color: rgba(220,38,38,0.65); }
+.ai .c-catname { color: rgba(14,165,233,0.65); }
+.mk .c-catname { color: rgba(245,158,11,0.65); }
+.c-feat .c-catname { font-size: 9px; }
+
+.brk-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7px; font-weight: 700;
+  letter-spacing: 2px; padding: 2px 7px;
+  background: var(--brk); color: #060a10; border-radius: 2px;
+  animation: brkpulse 2s ease-in-out infinite;
+}
+@keyframes brkpulse { 0%,100%{opacity:1}50%{opacity:0.72} }
+
+/* headline */
+.c-hl {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; color: var(--t1);
+  overflow: hidden; display: -webkit-box;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  flex-shrink: 0;
+  font-size: 17px; line-height: 1.38;
+}
+.c-feat .c-hl {
+  font-size: 27px; line-height: 1.26;
+  letter-spacing: -0.3px; -webkit-line-clamp: 5;
+}
+.has-img .c-hl { -webkit-line-clamp: 2; }
+.c-feat.has-img .c-hl { -webkit-line-clamp: 3; }
+
+/* excerpt */
+.c-ex {
+  font-size: 12.5px; font-weight: 400;
+  color: var(--t2); line-height: 1.68;
+  margin-top: 9px; overflow: hidden; flex: 1;
+}
+.c-feat .c-ex { font-size: 14px; margin-top: 12px; }
+.has-img .c-ex { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; flex: 0 0 auto; }
+.c-feat.has-img .c-ex { -webkit-line-clamp: 3; }
+
+/* tags */
+.c-tags {
+  display: flex; flex-wrap: wrap;
+  gap: 5px; margin-top: 9px; flex-shrink: 0;
+}
+.tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7px; font-weight: 700;
+  letter-spacing: 1px; padding: 3px 8px;
+  border-radius: 3px; text-transform: uppercase;
+}
+.cy .tag { background: var(--cy-b); color: rgba(220,38,38,0.8); border: 1px solid rgba(220,38,38,0.2); }
+.ai .tag { background: var(--ai-b); color: rgba(14,165,233,0.8); border: 1px solid rgba(14,165,233,0.2); }
+.mk .tag { background: var(--mk-b); color: rgba(245,158,11,0.8); border: 1px solid rgba(245,158,11,0.2); }
+
+/* meta */
+.c-meta {
+  display: flex; align-items: center;
+  gap: 8px; padding-top: 9px; flex-shrink: 0;
+}
+.src-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px; font-weight: 700;
+  letter-spacing: 1px; padding: 3px 9px;
+  border-radius: 3px; text-transform: uppercase; flex-shrink: 0;
+}
+.cy .src-tag { background: rgba(220,38,38,0.12); color: var(--cy); }
+.ai .src-tag { background: rgba(14,165,233,0.12); color: var(--ai); }
+.mk .src-tag { background: rgba(245,158,11,0.12); color: var(--mk); }
+.time-ago {
+  margin-left: auto; flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px; color: var(--t3);
+}
+
+/* progress */
+.prog-wrap {
+  display: flex; align-items: center;
+  gap: 10px; margin-top: 7px; flex-shrink: 0;
+}
+.prog-ctr { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: var(--t3); flex-shrink:0; letter-spacing:1px; }
+.prog-track { flex:1; height:1.5px; background:rgba(232,234,240,0.1); border-radius:1px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:1px; width:0%; }
+.cy .prog-fill { background: var(--cy); }
+.ai .prog-fill { background: var(--ai); }
+.mk .prog-fill { background: var(--mk); }
+.prog-fill.go { animation: proggo 22s linear forwards; }
+@keyframes proggo { from{width:0%} to{width:100%} }
+
+/* skeleton */
+.skel-body {
+  display: flex; flex-direction: column;
+  gap: 10px; flex: 1; padding: 14px 18px;
+}
+.c-feat .skel-body { padding: 18px 22px; }
+.sk {
+  border-radius: 3px;
+  background: linear-gradient(90deg,rgba(255,255,255,0.04) 25%,rgba(255,255,255,0.08) 50%,rgba(255,255,255,0.04) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+@keyframes shimmer { 0%{background-position:100% 0} 100%{background-position:-100% 0} }
+
+/* ══ TICKER ══ */
+#ticker {
+  height: var(--th); flex-shrink: 0;
+  background: rgba(3,7,15,0.97);
+  border-top: 1px solid var(--bd);
+  display: flex; align-items: center; overflow: hidden;
+}
+.tk-label {
+  display: flex; align-items: center; gap: 7px;
+  height: 100%; padding: 0 20px 0 16px;
+  background: var(--brk); color: #05080f;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7.5px; font-weight: 700; letter-spacing: 2.5px;
+  flex-shrink: 0;
+  clip-path: polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%);
+  margin-right: 6px;
+}
+.tk-label .ldot { background:rgba(0,0,0,0.5); animation:none; opacity:1; }
+.tk-scroll {
+  flex: 1; overflow: hidden;
+  -webkit-mask: linear-gradient(90deg,transparent 0,black 24px,black calc(100% - 50px),transparent);
+  mask: linear-gradient(90deg,transparent 0,black 24px,black calc(100% - 50px),transparent);
+}
+#tk-track {
+  display: flex; align-items: center;
+  white-space: nowrap; will-change: transform;
+  animation: tkroll 120s linear infinite;
+}
+@keyframes tkroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+.ti {
+  display: inline-flex; align-items: center;
+  gap: 9px; padding: 0 20px;
+  font-family: 'Inter', sans-serif; font-size: 11.5px; color: var(--t2);
+}
+.ti-src {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7px; font-weight: 700; letter-spacing: 1px;
+  padding: 2px 6px; border-radius: 2px; flex-shrink: 0;
+}
+.ti.cy .ti-src { background:rgba(220,38,38,0.2); color:var(--cy); }
+.ti.ai .ti-src { background:rgba(14,165,233,0.2); color:var(--ai); }
+.ti.mk .ti-src { background:rgba(245,158,11,0.2); color:var(--mk); }
+.ti-sep { color:rgba(255,255,255,0.14); font-size:9px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header id="hdr">
+    <span class="logo">WYKYK</span>
+    <span class="vsep"></span>
+    <span class="portal-lbl">Intelligence TV</span>
+    <span class="vsep"></span>
+    <div class="live-pill"><span class="ldot"></span>LIVE</div>
+    <div class="h-right">
+      <span class="vsep"></span>
+      <div class="h-clock">
+        <div id="clock">00:00:00</div>
+        <div id="dateline"></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="col-hdrs">
+    <div class="ch feat"><span class="ch-name">Intelligence Feed</span></div>
+    <div class="ch cy">
+      <span class="ch-dot"></span>
+      <span class="ch-name">Cybersecurity</span>
+      <span class="ch-count" id="hct-cy">—</span>
+      <span class="ch-unit">stories</span>
+    </div>
+    <div class="ch ai">
+      <span class="ch-dot"></span>
+      <span class="ch-name">AI Intelligence</span>
+      <span class="ch-count" id="hct-ai">—</span>
+      <span class="ch-unit">stories</span>
+    </div>
+    <div class="ch mk">
+      <span class="ch-dot"></span>
+      <span class="ch-name">Tech Market</span>
+      <span class="ch-count" id="hct-mk">—</span>
+      <span class="ch-unit">stories</span>
+    </div>
+  </div>
+
+  <main id="grid">
+    <div class="card c-feat" id="cf">
+      <div class="skel-body">
+        <div class="sk" style="height:11px;width:28%;margin-bottom:4px"></div>
+        <div class="sk" style="height:25px"></div><div class="sk" style="height:25px;width:91%"></div>
+        <div class="sk" style="height:25px;width:76%"></div>
+        <div class="sk" style="height:13px;margin-top:12px"></div>
+        <div class="sk" style="height:13px;width:88%"></div>
+        <div class="sk" style="height:13px;width:72%"></div>
+        <div class="sk" style="height:13px;width:58%"></div>
+      </div>
+    </div>
+    <div class="card c-cy1" id="cy1"><div class="skel-body"><div class="sk" style="height:9px;width:28%"></div><div class="sk" style="height:17px"></div><div class="sk" style="height:17px;width:88%"></div><div class="sk" style="height:12px;margin-top:10px"></div><div class="sk" style="height:12px;width:85%"></div></div></div>
+    <div class="card c-cy2" id="cy2"><div class="skel-body"><div class="sk" style="height:9px;width:28%"></div><div class="sk" style="height:17px"></div><div class="sk" style="height:17px;width:88%"></div><div class="sk" style="height:12px;margin-top:10px"></div><div class="sk" style="height:12px;width:85%"></div></div></div>
+    <div class="card c-ai1" id="ai1"><div class="skel-body"><div class="sk" style="height:9px;width:28%"></div><div class="sk" style="height:17px"></div><div class="sk" style="height:17px;width:88%"></div><div class="sk" style="height:12px;margin-top:10px"></div><div class="sk" style="height:12px;width:85%"></div></div></div>
+    <div class="card c-ai2" id="ai2"><div class="skel-body"><div class="sk" style="height:9px;width:28%"></div><div class="sk" style="height:17px"></div><div class="sk" style="height:17px;width:88%"></div><div class="sk" style="height:12px;margin-top:10px"></div><div class="sk" style="height:12px;width:85%"></div></div></div>
+    <div class="card c-mk1" id="mk1"><div class="skel-body"><div class="sk" style="height:9px;width:28%"></div><div class="sk" style="height:17px"></div><div class="sk" style="height:17px;width:88%"></div><div class="sk" style="height:12px;margin-top:10px"></div><div class="sk" style="height:12px;width:85%"></div></div></div>
+    <div class="card c-mk2" id="mk2"><div class="skel-body"><div class="sk" style="height:9px;width:28%"></div><div class="sk" style="height:17px"></div><div class="sk" style="height:17px;width:88%"></div><div class="sk" style="height:12px;margin-top:10px"></div><div class="sk" style="height:12px;width:85%"></div></div></div>
+  </main>
+
+  <footer id="ticker">
+    <div class="tk-label"><span class="ldot"></span>BREAKING</div>
+    <div class="tk-scroll">
+      <div id="tk-track"><span class="ti">Fetching intelligence feeds from worldwide sources…</span></div>
+    </div>
+  </footer>
+
+</div>
+<script>
+'use strict';
+
+const PROXY = 'https://api.allorigins.win/get?url=';
+
+const FEEDS = [
+  // Cybersecurity — 7 sources
+  { url:'https://feeds.feedburner.com/TheHackersNews',       cat:'cy', src:'THN' },
+  { url:'https://www.bleepingcomputer.com/feed/',            cat:'cy', src:'BC' },
+  { url:'https://krebsonsecurity.com/feed/',                 cat:'cy', src:'KREBS' },
+  { url:'https://www.darkreading.com/rss.xml',               cat:'cy', src:'DR' },
+  { url:'https://www.securityweek.com/feed/',                cat:'cy', src:'SW' },
+  { url:'https://cyberscoop.com/feed/',                      cat:'cy', src:'SCOOP' },
+  { url:'https://www.helpnetsecurity.com/feed/',             cat:'cy', src:'HNS' },
+  // AI — 5 sources
+  { url:'https://techcrunch.com/category/artificial-intelligence/feed/', cat:'ai', src:'TC·AI' },
+  { url:'https://venturebeat.com/category/ai/feed/',         cat:'ai', src:'VB' },
+  { url:'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml', cat:'ai', src:'VERGE' },
+  { url:'https://artificialintelligence-news.com/feed/',     cat:'ai', src:'AI·NEWS' },
+  { url:'https://www.technologyreview.com/feed/',            cat:'ai', src:'MIT·TR' },
+  // Tech Market — 5 sources
+  { url:'https://techcrunch.com/category/startups/feed/',    cat:'mk', src:'TC' },
+  { url:'https://feeds.reuters.com/reuters/technologyNews',  cat:'mk', src:'REUTERS' },
+  { url:'https://www.wired.com/feed/category/business/latest/rss', cat:'mk', src:'WIRED' },
+  { url:'https://feeds.arstechnica.com/arstechnica/technology-lab', cat:'mk', src:'ARS' },
+  { url:'https://www.zdnet.com/news/rss.xml',                cat:'mk', src:'ZDNET' },
+];
+
+const SLOTS = [
+  { id:'cf',  cats:['cy','ai','mk'], ms:22000, type:'feat', cls:'c-feat' },
+  { id:'cy1', cats:['cy'],           ms:19000, type:'med',  cls:'c-cy1'  },
+  { id:'cy2', cats:['cy'],           ms:25000, type:'med',  cls:'c-cy2'  },
+  { id:'ai1', cats:['ai'],           ms:21000, type:'med',  cls:'c-ai1'  },
+  { id:'ai2', cats:['ai'],           ms:27000, type:'med',  cls:'c-ai2'  },
+  { id:'mk1', cats:['mk'],           ms:20000, type:'med',  cls:'c-mk1'  },
+  { id:'mk2', cats:['mk'],           ms:26000, type:'med',  cls:'c-mk2'  },
+];
+
+const CAT_LABEL = { cy:'Cybersecurity', ai:'Artificial Intelligence', mk:'Tech Market' };
+const CAT_WM    = { cy:'CYBER', ai:'AI', mk:'MARKET' };
+
+const TOPIC_DICT = {
+  cy: {
+    'ransomware':'Ransomware','zero-day':'Zero-Day','zero day':'Zero-Day',
+    ' rce ':'RCE','remote code':'RCE','phishing':'Phishing',' apt ':'APT',
+    'malware':'Malware','cisa':'CISA','supply chain':'Supply Chain',
+    'breach':'Breach','backdoor':'Backdoor','vulnerability':'Vulnerability',
+    'exploit':'Exploit','nation-state':'Nation-State','lockbit':'LockBit',
+    'ddos':'DDoS','firmware':'Firmware','critical':'Critical','ivanti':'Ivanti',
+  },
+  ai: {
+    'openai':'OpenAI','anthropic':'Anthropic','deepmind':'DeepMind',
+    'claude ':'Claude','chatgpt':'ChatGPT',' llm ':'LLM',
+    'eu ai act':'EU AI Act','regulation':'Regulation',
+    'alphafold':'AlphaFold','reasoning':'Reasoning','agent':'AI Agent',
+    'multimodal':'Multimodal','training':'Training','nvidia':'NVIDIA',
+  },
+  mk: {
+    'acqui':'M&A','billion':'Funding','ipo':'IPO',
+    'nvidia':'NVIDIA','apple':'Apple','amazon':'Amazon',
+    'microsoft':'Microsoft','google':'Google','layoff':'Layoffs',
+    'forecast':'Forecast','gartner':'Gartner','revenue':'Revenue',
+    'startup':'Startup','cloud':'Cloud',
+  }
+};
+
+function getTags(article) {
+  const text = (' ' + article.title + ' ' + (article.description||'')).toLowerCase();
+  const dict = TOPIC_DICT[article.cat] || {};
+  const matches = [];
+  for (const [k, v] of Object.entries(dict)) {
+    if (text.includes(k) && !matches.includes(v)) {
+      matches.push(v);
+      if (matches.length >= 3) break;
+    }
+  }
+  return matches;
+}
+
+// Demo fallback
+const N = Date.now(), H = 3600000;
+const PI = s => `https://picsum.photos/seed/${s}/900/480`;
+const DEMO = [
+  { title:'Critical RCE Vulnerability in Apache HTTP Server 2.4 Affects Millions of Production Servers',
+    description:'Security researchers disclosed a critical RCE flaw actively exploited in the wild. All Apache 2.4.x server administrators should patch immediately to prevent full system compromise and data exfiltration.',
+    cat:'cy', src:'THN', pub:new Date(N-0.4*H), image:PI('darkserver1') },
+  { title:'LockBit Claims Major European Hospital Network Attack and Threatens 50GB Patient Data Release',
+    description:'LockBit ransomware claims encryption of an entire European hospital network and threatens to release 50 GB of sensitive patient records within 72 hours unless their ransom demand is met.',
+    cat:'cy', src:'BC', pub:new Date(N-1.6*H), image:PI('cybersec2') },
+  { title:'CISA Emergency Directive: Ivanti Connect Secure Zero-Day Actively Exploited by Nation-State APT',
+    description:'Federal agencies must immediately patch a critical Ivanti zero-day flaw per an emergency directive, following confirmed exploitation by advanced nation-state threat actors targeting government networks.',
+    cat:'cy', src:'KREBS', pub:new Date(N-3*H), image:PI('network3') },
+  { title:'Nation-State APT Group Plants Backdoors in Edge Device Firmware Supply Chain Attack',
+    description:'Mandiant attributes a sophisticated multi-year supply chain attack to a state actor. Backdoored firmware distributed to critical infrastructure operators across Europe and North America through compromised vendor channels.',
+    cat:'cy', src:'DR', pub:new Date(N-5*H), image:PI('darkcode4') },
+  { title:'Microsoft Patches 6 Actively Exploited Zero-Days in Patch Tuesday Security Update Release',
+    description:'Patch Tuesday addresses 89 vulnerabilities including six zero-days under active exploitation. Security teams should prioritise Windows kernel, Defender and browser component updates immediately across all systems.',
+    cat:'cy', src:'SW', pub:new Date(N-7*H), image:PI('securityops5') },
+  { title:'AI-Generated Phishing Campaign Successfully Bypasses Multi-Factor Authentication at Enterprise Scale',
+    description:'A new threat campaign uses AI-generated voice lures to social-engineer employees into approving fraudulent MFA pushes, bypassing traditional phishing detection systems across multiple enterprise sectors globally.',
+    cat:'cy', src:'SCOOP', pub:new Date(N-10*H), image:PI('hacker6') },
+  { title:'Anthropic Ships Claude 4 with Extended Thinking Mode and Superior Multi-Step Reasoning',
+    description:'Claude 4 introduces breakthrough extended thinking capabilities and dramatically improves performance on complex multi-step reasoning problems, achieving state-of-the-art results on coding, mathematics and science benchmarks.',
+    cat:'ai', src:'TC·AI', pub:new Date(N-0.7*H), image:PI('aitech11') },
+  { title:'Google DeepMind: AlphaFold 3 Predicts Protein-DNA and RNA Interactions at Atomic Resolution',
+    description:'AlphaFold 3 extends capabilities beyond proteins to predict interactions between proteins, DNA, RNA and small molecules at atomic resolution, transforming drug discovery timelines for rare diseases and cancer therapies.',
+    cat:'ai', src:'VB', pub:new Date(N-2.3*H), image:PI('research12') },
+  { title:'AI-Powered Attacks Projected to Double by 2026 as Threat Actors Adopt Large Language Models at Scale',
+    description:'New threat intelligence projects 200% growth in AI-augmented cyberattacks, with LLMs enabling faster payload generation, more convincing social engineering and automated vulnerability discovery at unprecedented scale.',
+    cat:'ai', src:'VERGE', pub:new Date(N-4.5*H), image:PI('digital13') },
+  { title:'EU AI Act Final Enforcement Rules Published: What High-Risk System Operators Must Do Immediately',
+    description:'The European Commission published enforcement guidelines requiring conformity assessments, mandatory human oversight and incident reporting within 72 hours for all high-risk AI systems under the EU AI Act regulation.',
+    cat:'ai', src:'MIT·TR', pub:new Date(N-6.5*H), image:PI('govtech14') },
+  { title:'OpenAI Launches GPT-5 with 128K Context Window, Real-Time Web Search and Native Voice Mode',
+    description:'GPT-5 features a 128,000-token context window, integrated real-time web browsing, native voice interaction and significantly improved complex instruction following across all professional and consumer applications.',
+    cat:'ai', src:'VB', pub:new Date(N-9*H), image:PI('futureai15') },
+  { title:'Microsoft Acquires Identity Security Leader for $1.3 Billion to Expand Azure Security Portfolio',
+    description:'Microsoft confirmed a $1.3 billion acquisition of a leading identity threat detection company, adding continuous cloud security posture management and AI-driven access analytics to the Azure Security portfolio.',
+    cat:'mk', src:'REUTERS', pub:new Date(N-0.9*H), image:PI('business21') },
+  { title:'NVIDIA Shares Surge 9% After Record $40B AI Hardware Orders Confirmed by Cloud Hyperscalers',
+    description:'NVIDIA stock jumped after Microsoft, Amazon and Google collectively disclosed $40 billion in Blackwell GPU orders for 2025, confirming sustained hyperscaler AI infrastructure investment and cementing data centre GPU dominance.',
+    cat:'mk', src:'REUTERS', pub:new Date(N-3.1*H), image:PI('gpu22') },
+  { title:'Apple M4 Pro Unveiled: 4× Machine Learning Performance Gains and Completely Redesigned Neural Engine',
+    description:'Apple\'s M4 Pro delivers a 4× improvement in machine learning tasks, a 60% GPU uplift and a completely redesigned Neural Engine architecture powering the entire new MacBook Pro lineup across all configurations.',
+    cat:'mk', src:'ARS', pub:new Date(N-5.5*H), image:PI('appletech23') },
+  { title:'Global Cybersecurity Spend to Reach $215 Billion in 2025, Gartner Annual Market Forecast Projects',
+    description:'Worldwide security and risk management spending will grow 15.1% to $215 billion next year, led by AI-powered endpoint protection, cloud security posture management and identity and access management investments.',
+    cat:'mk', src:'WIRED', pub:new Date(N-8*H), image:PI('market24') },
+  { title:'AWS re:Invent 2025: Real-Time Code Security Scanning Among 12 New AI Developer Services Launched',
+    description:'Amazon Web Services announced 12 AI-powered developer services including automated incident response agents, real-time vulnerability scanning, enterprise code review and cloud security benchmark automation tools.',
+    cat:'mk', src:'ZDNET', pub:new Date(N-11*H), image:PI('cloudinfra25') },
+];
+
+// State
+const pool = { cy:[], ai:[], mk:[] };
+const ptrs = {};
+const slotArticle = {};  // slotId -> title key (currently displayed)
+const slotHistory = {}; // slotId -> array of recent title keys
+const HIST = 6;
+SLOTS.forEach(s => { ptrs[s.id] = 0; slotHistory[s.id] = []; });
+
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function tickClock() {
+  const d = new Date();
+  document.getElementById('clock').textContent = d.toLocaleTimeString('en-GB',{hour12:false});
+  document.getElementById('dateline').textContent =
+    `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+setInterval(tickClock, 1000);
+tickClock();
+
+// Image extraction from RSS item
+function extractImage(el) {
+  // media:content url attribute
+  const allEls = el.querySelectorAll('*');
+  for (const m of allEls) {
+    const name = m.localName.toLowerCase();
+    if (name === 'content' || name === 'thumbnail') {
+      const url = m.getAttribute('url');
+      if (url && /^https?:/.test(url) && /\.(jpg|jpeg|png|webp)/i.test(url)
+          && !/gravatar|avatar|s\.w\.org|icon|logo|pixel/i.test(url)) return url;
+    }
+  }
+  // enclosure with image type
+  const enc = el.querySelector('enclosure');
+  if (enc) {
+    const t = enc.getAttribute('type') || '';
+    const u = enc.getAttribute('url') || '';
+    if ((t.startsWith('image') || /\.(jpg|jpeg|png|webp)/i.test(u))
+        && !/logo|icon/i.test(u)) return u || null;
+  }
+  // extract from description HTML
+  const descEl = el.querySelector('encoded') || el.querySelector('description') || el.querySelector('summary');
+  if (descEl) {
+    const html = descEl.textContent || '';
+    const m = html.match(/<img[^>]+src=["']([^"'>]{20,})["']/i);
+    if (m && /^https?:/.test(m[1]) && !/gravatar|avatar|s\.w\.org|icon|logo|pixel|spacer/i.test(m[1])) {
+      return m[1];
+    }
+  }
+  return null;
+}
+
+async function fetchFeed(feed) {
+  // 1st attempt: allorigins proxy (rate-free, works on TV browser / file://)
+  try {
+    const opts = typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+      ? { signal: AbortSignal.timeout(7000) } : {};
+    const r = await fetch(`${PROXY}${encodeURIComponent(feed.url)}`, opts);
+    if (r.ok) {
+      const data = await r.json();
+      const xml = new DOMParser().parseFromString(data.contents, 'text/xml');
+      const items = xml.querySelectorAll('item, entry');
+      const results = Array.from(items).slice(0, 20).map(el => {
+        const g = s => el.querySelector(s)?.textContent?.trim() || '';
+        const rawDesc = g('description') || g('summary') || g('content');
+        const desc = rawDesc.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().slice(0, 360);
+        const pubStr = g('pubDate') || g('published') || g('updated');
+        const pub = pubStr ? new Date(pubStr) : new Date();
+        const title = g('title');
+        if (!title || title.length < 10) return null;
+        const image = extractImage(el);
+        return { title, description: desc, pub, cat: feed.cat, src: feed.src, image };
+      }).filter(Boolean);
+      if (results.length > 0) return results;
+    }
+  } catch {}
+
+  // 2nd attempt: rss2json.com (CORS-native, great image extraction via thumbnail field)
+  try {
+    const opts2 = typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+      ? { signal: AbortSignal.timeout(8000) } : {};
+    const r2 = await fetch(
+      `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}&count=20`, opts2);
+    if (r2.ok) {
+      const data2 = await r2.json();
+      if (data2.status === 'ok' && data2.items?.length) {
+        return data2.items.map(item => ({
+          title: (item.title || '').trim(),
+          description: (item.description || '').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().slice(0, 360),
+          pub: new Date(item.pubDate),
+          cat: feed.cat,
+          src: feed.src,
+          image: (item.thumbnail && /^https?:\/\//i.test(item.thumbnail)
+            && !/gravatar|avatar|logo|icon|pixel/i.test(item.thumbnail))
+            ? item.thumbnail : null,
+        })).filter(a => a.title && a.title.length > 10);
+      }
+    }
+  } catch {}
+
+  return [];
+}
+
+async function loadLive() {
+  const results = await Promise.allSettled(FEEDS.map(f => fetchFeed(f)));
+  return results.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+}
+
+function populatePools(articles) {
+  const seen = new Set();
+  const deduped = articles.filter(a => {
+    const k = a.title.toLowerCase().slice(0, 50);
+    if (seen.has(k)) return false; seen.add(k); return true;
+  });
+  deduped.sort((a, b) => b.pub - a.pub);
+  ['cy','ai','mk'].forEach(c => { pool[c] = deduped.filter(a => a.cat === c); });
+  updateCounts();
+  renderAll();
+  buildTicker(deduped);
+}
+
+function updateCounts() {
+  ['cy','ai','mk'].forEach(c => {
+    const el = document.getElementById(`hct-${c}`);
+    if (el) el.textContent = pool[c].length || '—';
+  });
+}
+
+function timeAgo(date) {
+  const m = Math.floor((Date.now() - date) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  return `${Math.floor(h / 24)}d ago`;
+}
+
+function isFresh(date) { return (Date.now() - date) < 3600000; }
+
+// Dedup-aware pick: avoids articles currently on screen AND recently shown in this slot
+function pickArticle(slotId) {
+  const slot = SLOTS.find(s => s.id === slotId);
+  const mixed = slot.cats.flatMap(c => pool[c] || []);
+  if (!mixed.length) return null;
+
+  // Keys currently on screen in OTHER slots
+  const onScreen = new Set(
+    Object.entries(slotArticle)
+      .filter(([id]) => id !== slotId)
+      .map(([, key]) => key)
+      .filter(Boolean)
+  );
+
+  // Keys recently shown in THIS slot
+  const recent = new Set(slotHistory[slotId] || []);
+
+  // Pass 1: avoid both on-screen and recent
+  for (let i = 0; i < mixed.length; i++) {
+    const idx = (ptrs[slotId] + i) % mixed.length;
+    const a = mixed[idx];
+    const key = a.title.slice(0, 50);
+    if (!onScreen.has(key) && !recent.has(key)) {
+      ptrs[slotId] = idx + 1;
+      return a;
+    }
+  }
+
+  // Pass 2: avoid only on-screen (relax history constraint)
+  for (let i = 0; i < mixed.length; i++) {
+    const idx = (ptrs[slotId] + i) % mixed.length;
+    const a = mixed[idx];
+    const key = a.title.slice(0, 50);
+    if (!onScreen.has(key)) {
+      ptrs[slotId] = idx + 1;
+      return a;
+    }
+  }
+
+  // Pass 3: last resort, just advance
+  const a = mixed[ptrs[slotId] % mixed.length];
+  ptrs[slotId]++;
+  return a;
+}
+
+function markShown(slotId, article) {
+  const key = article.title.slice(0, 50);
+  slotArticle[slotId] = key;
+  const hist = slotHistory[slotId];
+  hist.unshift(key);
+  if (hist.length > HIST) hist.length = HIST;
+}
+
+function renderCard(slotId, article) {
+  const el = document.getElementById(slotId);
+  if (!el || !article) return;
+
+  markShown(slotId, article);
+
+  const slot = SLOTS.find(s => s.id === slotId);
+  const isFeat = slot.type === 'feat';
+  const brk = isFresh(article.pub);
+  const hasImg = !!article.image;
+
+  el.className = [
+    'card', slot.cls, article.cat,
+    brk ? 'brk-glow' : '',
+    hasImg ? 'has-img' : '',
+  ].filter(Boolean).join(' ');
+
+  const imgHtml = hasImg ? `
+    <div class="card-img">
+      <img src="${article.image}" alt="" loading="lazy" decoding="async"
+           onerror="this.closest('.card-img').style.display='none'">
+    </div>` : '';
+
+  const tags = getTags(article);
+  const tagsHtml = tags.length
+    ? `<div class="c-tags">${tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>` : '';
+
+  const brkTag = brk ? `<span class="brk-tag">BREAKING</span>` : '';
+
+  const totalInPool = slot.cats.flatMap(c => pool[c] || []).length;
+  const curIdx = ((ptrs[slotId] - 1) % (totalInPool || 1)) + 1;
+
+  const prog = isFeat ? `
+    <div class="prog-wrap">
+      <span class="prog-ctr">${String(curIdx).padStart(2,'0')} / ${String(totalInPool).padStart(2,'0')}</span>
+      <div class="prog-track"><div class="prog-fill go"></div></div>
+    </div>` : '';
+
+  el.innerHTML = `
+    <div class="card-stripe"></div>
+    ${imgHtml}
+    <div class="card-body">
+      <div class="wm">${CAT_WM[article.cat]}</div>
+      <div class="c-catbar">
+        <span class="c-catname">${CAT_LABEL[article.cat]}</span>
+        ${brkTag}
+      </div>
+      <div class="c-hl">${article.title}</div>
+      ${article.description ? `<div class="c-ex">${article.description}</div>` : ''}
+      ${tagsHtml}
+      <div class="c-meta">
+        <span class="src-tag">${article.src}</span>
+        <span class="time-ago">${timeAgo(article.pub)}</span>
+      </div>
+      ${prog}
+    </div>`;
+}
+
+function renderAll() {
+  // Render sequentially so dedup sees each slot's choice before the next
+  for (const s of SLOTS) {
+    const a = pickArticle(s.id);
+    if (a) renderCard(s.id, a);
+  }
+}
+
+function rotateSlot(slotId) {
+  const el = document.getElementById(slotId);
+  if (!el) return;
+  el.classList.add('leaving');
+  setTimeout(() => {
+    el.classList.remove('leaving');
+    const a = pickArticle(slotId);
+    if (!a) return;
+    renderCard(slotId, a);
+    requestAnimationFrame(() => {
+      el.classList.add('entering');
+      setTimeout(() => el.classList.remove('entering'), 560);
+    });
+  }, 400);
+}
+
+function startRotation() {
+  SLOTS.forEach((s, i) => {
+    setTimeout(() => {
+      setInterval(() => rotateSlot(s.id), s.ms);
+    }, i * 2800);
+  });
+}
+
+function buildTicker(articles) {
+  const track = document.getElementById('tk-track');
+  if (!track || !articles.length) return;
+  const items = articles.slice(0, 32);
+  const html = [...items, ...items].map(a => `
+    <span class="ti ${a.cat}">
+      <span class="ti-src">${a.src}</span>
+      ${a.title}
+      <span class="ti-sep">◆</span>
+    </span>`).join('');
+  track.innerHTML = html;
+  requestAnimationFrame(() => {
+    const half = track.scrollWidth / 2;
+    track.style.animationDuration = `${Math.max(60, Math.round(half / 85))}s`;
+  });
+}
+
+(async () => {
+  // Show demo instantly so screen is never blank
+  ['cy','ai','mk'].forEach(c => { pool[c] = DEMO.filter(a => a.cat === c); });
+  updateCounts(); renderAll(); buildTicker(DEMO); startRotation();
+
+  // Load live feeds in parallel — replace demo when ready
+  const live = await loadLive();
+  if (live.length >= 5) {
+    populatePools(live);
+    setInterval(async () => {
+      const a = await loadLive();
+      if (a.length >= 5) populatePools(a);
+    }, 5 * 60000);
+  }
+})();
+</script>
+</body>
+</html>
